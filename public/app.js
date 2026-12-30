@@ -21,9 +21,6 @@ const state = {
   searchTimer: null,
 };
 
-// ============================================================================
-// UTILITIES
-// ============================================================================
 const $ = (id) => document.getElementById(id);
 
 function esc(str) {
@@ -48,21 +45,20 @@ function patToMarks(pat, footSize = 0) {
 }
 
 // ============================================================================
-// THEME TOGGLE
+// SLIDING SPECTRAL TAB INDICATOR (matching xhonibora.com glass-tabs.ts)
 // ============================================================================
-function initTheme() {
-  const saved = localStorage.getItem('prosody-theme') || 'light';
-  applyTheme(saved);
-  $('theme-toggle').addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    localStorage.setItem('prosody-theme', next);
-  });
-}
-
-function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  $('theme-toggle').textContent = theme === 'dark' ? 'Light' : 'Dark';
+function placeTabLine() {
+  const row = $('main-tabs');
+  const line = $('main-tabs-line');
+  const active = row?.querySelector('.g-tab.is-active');
+  if (!row || !line || !active) return;
+  const rRow = row.getBoundingClientRect();
+  const rBtn = active.getBoundingClientRect();
+  const lx = rBtn.left - rRow.left + row.scrollLeft;
+  const lw = rBtn.width / 100;
+  line.style.setProperty('--lx', `${lx}px`);
+  line.style.setProperty('--lw', `${lw}`);
+  line.classList.add('is-placed');
 }
 
 // ============================================================================
@@ -151,10 +147,10 @@ function playScannedLines(linesToPlay, buttonId) {
       );
       cursorMs += stepMs;
       if (caesuraSet.has(syl.globalIdx)) {
-        cursorMs += Math.round(stepMs * 0.55); // audible caesura breath pause
+        cursorMs += Math.round(stepMs * 0.55);
       }
     }
-    cursorMs += Math.round(stepMs * 0.9); // line break pause
+    cursorMs += Math.round(stepMs * 0.9);
   }
   state.playTimers.push(setTimeout(stopPlayback, cursorMs + 150));
 }
@@ -167,9 +163,8 @@ async function fetchAtlas() {
   state.atlas = await res.json();
   const s = state.atlas.stats;
   $('dict-stats-line').textContent =
-    `Backed by the complete CMU Pronouncing Dictionary (${s.uniqueWords.toLocaleString()} words · ${s.totalPronunciations.toLocaleString()} pronunciations · ${s.rhymeClasses.toLocaleString()} rhyme classes) + G2P fallback`;
+    `${s.uniqueWords.toLocaleString()} words · ${s.totalPronunciations.toLocaleString()} CMUdict pronunciations · ${s.rhymeClasses.toLocaleString()} rhyme classes · G2P fallback`;
 
-  // Populate presets dropdown
   const sel = $('preset-select');
   for (const [key, preset] of Object.entries(state.atlas.presets)) {
     const opt = document.createElement('option');
@@ -181,8 +176,6 @@ async function fetchAtlas() {
   renderSearchFootChips();
   renderMatrix();
   renderAtlasCards();
-
-  // Load Sonnet 18 opening quatrain + full preset on boot
   loadPreset('sonnet18');
 }
 
@@ -254,7 +247,7 @@ async function runCompleter() {
       : `Add ${data.neededPattern.length} syllable${data.neededPattern.length === 1 ? '' : 's'} (${data.neededDaDum})${data.rhymeWith ? ` rhyming with "${data.rhymeWith}"` : ''}:`);
 
   if (!data.suggestions.length) {
-    $('completer-results').innerHTML = `<span class="card-hint">No completions found matching both meter and rhyme target. Try clearing the rhyme filter.</span>`;
+    $('completer-results').innerHTML = `<span class="tool-hint">No completions found matching both meter and rhyme target. Try clearing the rhyme filter.</span>`;
     return;
   }
 
@@ -285,7 +278,7 @@ function renderScanUI() {
   $('reset-overrides').classList.toggle('hidden', !hasManual);
 
   if (!data || !data.lines.length) {
-    $('scansion-lines').innerHTML = `<p class="card-hint">Type any word, phrase, or poem above to scan it against the 135,000-entry CMU Pronouncing Dictionary.</p>`;
+    $('scansion-lines').innerHTML = `<p class="tool-hint">Type any word, phrase, or poem above to scan it against the CMU Pronouncing Dictionary.</p>`;
     $('meter-rankings').innerHTML = '';
     $('short-fit-box').classList.add('hidden');
     $('rhyme-summary').innerHTML = '';
@@ -295,7 +288,7 @@ function renderScanUI() {
     return;
   }
 
-  // 1. Render Interactive Scansion Lines
+  // 1. Interactive Scansion Lines
   $('scansion-lines').innerHTML = data.lines
     .map((line, idx) => {
       const cmp = line.comparison;
@@ -306,17 +299,15 @@ function renderScanUI() {
       const isActive = idx === state.activeLineIdx;
 
       const scoreCls = !cmp
-        ? 'pill-accent'
+        ? 'chip-accent'
         : cmp.percent >= 80
-        ? 'pill-ok'
+        ? 'chip-ok'
         : cmp.percent >= 60
-        ? 'pill-warn'
-        : 'pill-err';
+        ? 'chip-warn'
+        : 'chip-err';
 
-      // Build syllables + foot bars + clickable caesura gaps + heteronym POS buttons
       let strip = '';
       line.syllables.forEach((syl, sIdx) => {
-        // Foot boundary bar
         if (sIdx > 0 && footSize > 0 && sIdx % footSize === 0) {
           strip += `<span class="foot-divider" title="Foot boundary"></span>`;
         }
@@ -333,12 +324,11 @@ function renderScanUI() {
             data-syl-toggle="${idx}:${syl.globalIdx}"
             title="${esc(tooltip)}">
             <span class="syl-mark">${mark}</span>
-            <span class="syl-text">${esc(syl.text)}${syl.sylIndex < syl.wordSylCount - 1 ? '<span style="opacity:.35">&middot;</span>' : ''}${syl.source === 'g2p' && syl.sylIndex === 0 ? '<sup class="g2p-dot" title="Rule-based G2P fallback">*</sup>' : ''}</span>
+            <span class="syl-text">${esc(syl.text)}${syl.sylIndex < syl.wordSylCount - 1 ? '<span style="opacity:.32">&middot;</span>' : ''}${syl.source === 'g2p' && syl.sylIndex === 0 ? '<sup class="g2p-dot" title="Rule-based G2P fallback">*</sup>' : ''}</span>
             <span class="syl-bar ${barCls}"></span>
           </button>
         `;
 
-        // Heteronym / multi-variant badge after last syllable of word
         if (wordObj && wordObj.variants.length > 1 && syl.sylIndex === syl.wordSylCount - 1) {
           const vLabel = wordObj.posTag ? wordObj.posTag : `v${wordObj.variantIndex + 1}/${wordObj.variants.length}`;
           strip += `
@@ -349,7 +339,6 @@ function renderScanUI() {
           `;
         }
 
-        // Clickable caesura toggle between words (after word-final syllable, excluding end of line)
         const isEndOfWord = syl.sylIndex === syl.wordSylCount - 1;
         const isNotLastSyl = sIdx < line.syllables.length - 1;
         if (isEndOfWord && isNotLastSyl) {
@@ -364,30 +353,29 @@ function renderScanUI() {
         }
       });
 
-      const licensePills = (cmp?.licenses || [])
-        .map((lic) => `<span class="pill pill-sec">${esc(lic.label)}</span>`)
+      const licenseTags = (cmp?.licenses || [])
+        .map((lic) => `<span class="chip chip-spectral">${esc(lic.label)}</span>`)
         .join('');
 
       return `
         <div class="line-row ${isActive ? 'is-active' : ''}" data-select-line="${idx}">
           <div class="line-meta">
             <div class="line-meta-left">
-              <span class="pill mono">L${idx + 1}</span>
+              <span class="chip mono">L${idx + 1}</span>
               ${rhymeDet && rhymeDet.slant !== '-' ? `<span class="rhyme-tag ${rhymeDet.isSlant ? 'is-slant' : ''}" title="End rhyme: ${esc(rhymeDet.word)} (${esc(rhymeDet.rhymeKey)})${rhymeDet.isSlant ? ' · slant rhyme' : ''}">${esc(rhymeDet.slant)}</span>` : ''}
-              <span class="card-hint mono">${line.syllableCount} syl &middot; ${esc(line.daDum)}</span>
+              <span class="tool-hint mono">${line.syllableCount} syl &middot; ${esc(line.daDum)}</span>
             </div>
             <div class="line-meta-right">
-              ${cmp ? `<span class="pill ${scoreCls}">${esc(cmp.meterName)} &middot; ${cmp.percent}%</span>` : ''}
+              ${cmp ? `<span class="chip ${scoreCls}">${esc(cmp.meterName)} &middot; ${cmp.percent}%</span>` : ''}
             </div>
           </div>
           <div class="syl-strip">${strip}</div>
-          ${licensePills ? `<div class="license-row">${licensePills}</div>` : ''}
+          ${licenseTags ? `<div class="license-row">${licenseTags}</div>` : ''}
         </div>
       `;
     })
     .join('');
 
-  // Bind line/syllable/variant/caesura events
   $('scansion-lines').querySelectorAll('[data-select-line]').forEach((el) => {
     el.addEventListener('click', () => {
       state.activeLineIdx = Number(el.dataset.selectLine);
@@ -415,7 +403,6 @@ function renderScanUI() {
       const wObj = state.scanResult.lines[lIdx]?.words[wIdx];
       if (!wObj) return;
       state.variantChoice[key] = (wObj.variantIndex + 1) % wObj.variants.length;
-      // Clear manual stress on that line since syllable count may change
       Object.keys(state.manualStress).forEach((k) => {
         if (k.startsWith(`${lIdx}:`)) delete state.manualStress[k];
       });
@@ -433,7 +420,7 @@ function renderScanUI() {
     });
   });
 
-  // 2. Active Line Selector Pills & Meter Rankings
+  // 2. Active Line Selector & Meter Rankings
   const activeLine = data.lines[state.activeLineIdx];
   $('active-line-label').textContent = state.activeLineIdx + 1;
   $('inspector-line-label').textContent = state.activeLineIdx + 1;
@@ -442,7 +429,7 @@ function renderScanUI() {
     ? data.lines
         .map(
           (_, idx) =>
-            `<button class="btn ${idx === state.activeLineIdx ? 'btn-primary' : 'btn-ghost'} mono" data-pick-line="${idx}">L${idx + 1}</button>`
+            `<button class="btn ${idx === state.activeLineIdx ? 'is-active' : ''} mono" data-pick-line="${idx}">L${idx + 1}</button>`
         )
         .join('')
     : '';
@@ -454,7 +441,6 @@ function renderScanUI() {
     });
   });
 
-  // Short-phrase exact foot & meter slot fit
   const fit = activeLine.shortFit;
   const fitBox = $('short-fit-box');
   if (fit && (fit.exactFeet.length || fit.slots.length)) {
@@ -467,11 +453,11 @@ function renderScanUI() {
           <div class="chip-wrap">
             ${fit.exactFeet
               .map(
-                (f) => `<span class="pill pill-accent"><strong>${esc(f.name)}</strong> <span class="mono">${esc(f.marks)}</span> (${esc(f.mnemonic)})</span>`
+                (f) => `<span class="chip chip-accent"><strong>${esc(f.name)}</strong> <span class="mono">${esc(f.marks)}</span> (${esc(f.mnemonic)})</span>`
               )
               .join('')}
           </div>
-          <p class="card-hint" style="margin-top:6px">${esc(fit.exactFeet[0].feel)}</p>
+          <p class="tool-hint" style="margin-top:6px">${esc(fit.exactFeet[0].feel)}</p>
         </div>
       `;
     }
@@ -487,11 +473,11 @@ function renderScanUI() {
                   if (i > 0 && i % sl.footLen === 0) visual += `<span style="opacity:.35;margin:0 2px">|</span>`;
                   const ch = sl.fullPat[i] === '1' ? '´' : '˘';
                   const inSlot = i >= sl.startIndex && i < sl.startIndex + sl.length;
-                  visual += inSlot ? `<span class="slot-hit">${ch}</span>` : `<span style="padding:0 1px;opacity:.6">${ch}</span>`;
+                  visual += inSlot ? `<span class="slot-hit">${ch}</span>` : `<span style="padding:0 1px;opacity:.55">${ch}</span>`;
                 }
                 return `
                   <button class="slot-btn" data-lock-meter="${esc(sl.key)}">
-                    <span><strong>${esc(sl.meterName)}</strong> <span class="card-hint">(from foot ${sl.footStart})</span></span>
+                    <span><strong>${esc(sl.meterName)}</strong> <span class="tool-hint">(from foot ${sl.footStart})</span></span>
                     <span class="mono">${visual}</span>
                   </button>
                 `;
@@ -509,23 +495,22 @@ function renderScanUI() {
     fitBox.classList.add('hidden');
   }
 
-  // Ranked meters list
   $('meter-rankings').innerHTML = (activeLine.topMeters || [])
     .map((m, idx) => {
       const isSelected = activeLine.comparison && activeLine.comparison.key === m.key;
-      const color = m.percent >= 80 ? 'var(--ok)' : m.percent >= 60 ? 'var(--warn)' : 'var(--muted)';
+      const color = m.percent >= 80 ? 'var(--accent-2)' : m.percent >= 60 ? 'var(--warn)' : 'var(--muted)';
       return `
         <button class="rank-btn ${isSelected ? 'is-selected' : ''}" data-lock-meter="${esc(m.key)}">
           <div class="rank-top">
             <div class="inline-controls">
-              <span class="mono card-hint">#${idx + 1}</span>
-              <strong>${esc(m.meterName)}</strong>
-              ${m.licenses.slice(0, 2).map((l) => `<span class="pill">${esc(l.label)}</span>`).join('')}
+              <span class="mono tool-hint">#${idx + 1}</span>
+              <strong style="font-weight:500">${esc(m.meterName)}</strong>
+              ${m.licenses.slice(0, 2).map((l) => `<span class="tag tag-spectral">${esc(l.label)}</span>`).join('')}
             </div>
-            <span class="mono" style="font-weight:700;color:${color}">${m.percent}%</span>
+            <span class="mono" style="font-weight:600;color:${color}">${m.percent}%</span>
           </div>
           <div class="rank-bottom">
-            <span class="mono card-hint">${esc(m.expectedMarks)}</span>
+            <span class="mono tool-hint">${esc(m.expectedMarks)}</span>
             <div class="progress-track">
               <div class="progress-fill" style="width:${m.percent}%;background:${color}"></div>
             </div>
@@ -541,17 +526,17 @@ function renderScanUI() {
   // 3. Rhyme Scheme & Whole-Poem Form Validators
   const rhyme = data.rhyme;
   $('rhyme-summary').innerHTML = `
-    <div class="card-head" style="align-items:center">
+    <div class="toolbar">
       <span class="subpanel-title">Detected Rhyme Scheme (${data.lineCount} line${data.lineCount === 1 ? '' : 's'})</span>
-      <span class="pill ${rhyme.isRhymed ? 'pill-sec' : ''}">${rhyme.isRhymed ? 'Rhymed' : 'Unrhymed'}</span>
+      <span class="tag ${rhyme.isRhymed ? 'tag-accent' : ''}">${rhyme.isRhymed ? 'Rhymed' : 'Unrhymed'}</span>
     </div>
     <div class="rhyme-code mono">${esc(rhyme.strict || '—')}</div>
-    ${rhyme.slant !== rhyme.strict ? `<div class="card-hint mono">With slant rhymes: ${esc(rhyme.slant)}</div>` : ''}
+    ${rhyme.slant !== rhyme.strict ? `<div class="tool-hint mono">With slant rhymes: ${esc(rhyme.slant)}</div>` : ''}
     <div class="chip-wrap">
       ${rhyme.details
         .map(
           (d, i) =>
-            `<span class="pill mono">L${i + 1} ${esc(d.word || '—')} <strong>${esc(d.slant)}</strong></span>`
+            `<span class="chip mono">L${i + 1} ${esc(d.word || '—')} <strong style="color:var(--accent)">${esc(d.slant)}</strong></span>`
         )
         .join('')}
     </div>
@@ -565,18 +550,18 @@ function renderScanUI() {
         <div class="form-card ${f.passed ? 'is-pass' : ''}">
           <div class="form-head">
             <div>
-              <strong>${esc(f.name)}</strong>
-              <div class="card-hint">${esc(f.summary)}</div>
+              <strong style="font-weight:500">${esc(f.name)}</strong>
+              <div class="tool-hint">${esc(f.summary)}</div>
             </div>
-            <span class="pill ${f.passed ? 'pill-ok' : f.score >= 70 ? 'pill-warn' : ''}">${f.passed ? 'MATCH' : `${f.score}%`}</span>
+            <span class="chip ${f.passed ? 'chip-ok' : f.score >= 70 ? 'chip-warn' : ''}">${f.passed ? 'MATCH' : `${f.score}%`}</span>
           </div>
           <ul class="form-checks">
             ${f.checks
               .map(
                 (c) => `
                 <li class="form-check-item">
-                  <span>${c.passed ? '&#10003;' : '&#10007;'} ${esc(c.label)}</span>
-                  <span class="mono card-hint">${esc(c.detail)}</span>
+                  <span><span style="color:${c.passed ? 'var(--accent-2)' : 'var(--err)'}">${c.passed ? '&#10003;' : '&#10007;'}</span> ${esc(c.label)}</span>
+                  <span class="mono tool-hint">${esc(c.detail)}</span>
                 </li>
               `
               )
@@ -587,23 +572,23 @@ function renderScanUI() {
       )
       .join('');
   } else {
-    $('form-validators').innerHTML = `<p class="card-hint">Add 2 or more lines to evaluate whole-poem forms (Sonnets, Blank Verse, Ballad Meter, Limericks, Villanelle, Spenserian Stanza).</p>`;
+    $('form-validators').innerHTML = `<p class="tool-hint">Add 2 or more lines to evaluate whole-poem forms (Sonnets, Blank Verse, Ballad Meter, Limericks, Villanelle, Spenserian Stanza).</p>`;
   }
 
-  // 4. ARPABET & Source Inspector for Active Line
+  // 4. ARPABET & Source Inspector
   $('arpabet-table').innerHTML = activeLine.words
     .map(
       (w) => `
       <div class="arp-row">
         <div class="inline-controls">
           <span class="arp-word">${esc(w.word)}</span>
-          <span class="pill ${w.source === 'cmudict' ? 'pill-ok' : 'pill-warn'}">${w.source === 'cmudict' ? 'CMUdict' : 'G2P fallback'}</span>
-          ${w.posTag ? `<span class="pill pill-sec">${esc(w.posTag)}</span>` : ''}
-          ${w.disambiguationNote ? `<span class="card-hint">${esc(w.disambiguationNote)}</span>` : ''}
+          <span class="tag ${w.source === 'cmudict' ? 'tag-ok' : 'tag-warn'}">${w.source === 'cmudict' ? 'CMUdict' : 'G2P'}</span>
+          ${w.posTag ? `<span class="tag tag-spectral">${esc(w.posTag)}</span>` : ''}
+          ${w.disambiguationNote ? `<span class="tool-hint">${esc(w.disambiguationNote)}</span>` : ''}
         </div>
         <div class="inline-controls">
           <span class="arp-phones mono">${esc(w.arpabet)}</span>
-          <span class="pill mono">${esc(patToMarks(w.stress))}</span>
+          <span class="chip mono">${esc(patToMarks(w.stress))}</span>
         </div>
       </div>
     `
@@ -669,7 +654,7 @@ function renderSearchFootChips() {
     .map((id) => {
       const f = state.atlas.feet.find((x) => x.id === id);
       if (!f) return '';
-      return `<button class="btn btn-ghost" data-set-pat="${esc(f.pattern)}">${esc(f.name.split(' ')[0])} <span class="mono" style="color:var(--accent)">${esc(patToMarks(f.pattern))}</span></button>`;
+      return `<button class="g-btn is-sm" data-set-pat="${esc(f.pattern)}">${esc(f.name.split(' ')[0])} <span class="mono" style="color:var(--accent)">${esc(patToMarks(f.pattern))}</span></button>`;
     })
     .join('');
   $('search-foot-chips').querySelectorAll('[data-set-pat]').forEach((b) => {
@@ -705,27 +690,26 @@ async function runSearch() {
 
   $('search-count-badge').textContent = `${data.totalMatched.toLocaleString()} match${data.totalMatched === 1 ? '' : 'es'}`;
 
-  // Meta bar
   const metaParts = [];
   if (data.likeMeta) {
-    metaParts.push(`Extracted from <strong>"${esc(data.likeMeta.phrase)}"</strong> &rarr; <span class="mono">${esc(data.likeMeta.marks)}</span> (${esc(data.likeMeta.daDum)})`);
+    metaParts.push(`Extracted from <strong>"${esc(data.likeMeta.phrase)}"</strong> &rarr; <span class="mono" style="color:var(--accent)">${esc(data.likeMeta.marks)}</span> (${esc(data.likeMeta.daDum)})`);
   } else if (data.query.pattern) {
     const footName = data.exactFeet.length ? ` (${data.exactFeet.map((f) => f.name).join(' / ')})` : '';
-    metaParts.push(`Pattern <strong class="mono">${esc(data.patternMarks)}</strong>${esc(footName)} &middot; ${esc(data.patternDaDum)}`);
+    metaParts.push(`Pattern <strong class="mono" style="color:var(--accent)">${esc(data.patternMarks)}</strong>${esc(footName)} &middot; ${esc(data.patternDaDum)}`);
   }
   if (data.rhymeMeta) {
-    metaParts.push(`Rhyming with <strong>${esc(data.rhymeMeta.word)}</strong> <span class="mono">/${esc(data.rhymeMeta.rhymeKey)}/</span>`);
+    metaParts.push(`Rhyming with <strong>${esc(data.rhymeMeta.word)}</strong> <span class="mono" style="color:var(--accent)">/${esc(data.rhymeMeta.rhymeKey)}/</span>`);
   }
   if (!metaParts.length) {
     metaParts.push('Showing CMUdict entries matching your active filters.');
   }
   $('search-meta-bar').innerHTML = `
     <div>${metaParts.join(' &nbsp;&middot;&nbsp; ')}</div>
-    <span class="card-hint">Showing top ${data.results.length} of ${data.totalMatched.toLocaleString()}</span>
+    <span class="tool-hint">Showing top ${data.results.length} of ${data.totalMatched.toLocaleString()}</span>
   `;
 
   if (!data.results.length) {
-    $('search-results').innerHTML = `<p class="card-hint">No matches found. Try unchecking "Common / poetic words first" to search all 125,938 CMUdict words, or enable slant rhymes.</p>`;
+    $('search-results').innerHTML = `<p class="tool-hint">No matches found. Try unchecking "Common words first" to search all 125,938 CMUdict words, or enable slant rhymes.</p>`;
     return;
   }
 
@@ -735,18 +719,18 @@ async function runSearch() {
       <div class="word-card">
         <div class="word-card-top">
           <span class="word-card-name">${esc(r.word)}</span>
-          <span class="pill pill-accent mono">${esc(r.marks)}</span>
+          <span class="chip chip-accent mono">${esc(r.marks)}</span>
         </div>
-        <div class="mono card-hint">${esc(r.arpabet)}</div>
+        <div class="mono tool-hint">${esc(r.arpabet)}</div>
         <div class="inline-controls">
-          <span class="pill">${r.syllablesCount} syl</span>
-          ${r.rhymeType ? `<span class="pill ${r.rhymeType === 'perfect' ? 'pill-ok' : 'pill-warn'}">${esc(r.rhymeType)} rhyme</span>` : ''}
-          ${r.isHeteronym ? `<span class="pill pill-sec">heteronym</span>` : ''}
-          <span class="card-hint">${esc(r.posTags.slice(0, 2).join(', '))}</span>
+          <span class="tag">${r.syllablesCount} syl</span>
+          ${r.rhymeType ? `<span class="tag ${r.rhymeType === 'perfect' ? 'tag-ok' : 'tag-warn'}">${esc(r.rhymeType)} rhyme</span>` : ''}
+          ${r.isHeteronym ? `<span class="tag tag-spectral">heteronym</span>` : ''}
+          <span class="tool-hint">${esc(r.posTags.slice(0, 2).join(', '))}</span>
         </div>
         <div class="word-card-actions">
-          <button class="btn btn-ghost" data-scan-word="${esc(r.word)}">Scan</button>
-          <button class="btn btn-accent" data-append-word="${esc(r.word)}">+ Append to Line</button>
+          <button class="btn" data-scan-word="${esc(r.word)}">Scan</button>
+          <button class="btn" data-append-word="${esc(r.word)}">+ Append to Line</button>
         </div>
       </div>
     `
@@ -791,7 +775,7 @@ function renderMatrix() {
       return `
         <tr>
           <td>
-            <strong>${esc(f.adj)}</strong>
+            <strong style="font-weight:500">${esc(f.adj)}</strong>
             <div class="mono" style="color:var(--accent);font-size:12px">${esc(patToMarks(f.pattern))}</div>
           </td>
           ${state.atlas.lineLengths
@@ -802,8 +786,8 @@ function renderMatrix() {
               return `
                 <td>
                   <button class="matrix-cell ${isAct ? 'is-active' : ''}" data-matrix="${esc(key)}">
-                    <span class="mono" style="font-weight:700">${total}</span>
-                    <span style="font-size:11px;color:var(--muted)">${famous.has(key) ? '&#9733;' : 'syl'}</span>
+                    <span class="mono" style="font-weight:600">${total}</span>
+                    <span style="font-size:11px;color:${famous.has(key) ? 'var(--accent)' : 'var(--muted)'}">${famous.has(key) ? '&#9733;' : 'syl'}</span>
                   </button>
                 </td>
               `;
@@ -833,18 +817,18 @@ function renderMatrixPreview() {
   const key = `${f.id}:${len.n}`;
 
   $('matrix-preview').innerHTML = `
-    <div class="card-head" style="align-items:center">
+    <div class="toolbar">
       <div>
-        <strong style="font-size:15px">${esc(f.adj)} ${esc(len.name)}</strong>
-        <span class="card-hint mono" style="margin-left:8px">${len.n} feet &middot; ${fullPat.length} syllables</span>
+        <strong style="font-size:15px;font-weight:500">${esc(f.adj)} ${esc(len.name)}</strong>
+        <span class="tool-hint mono" style="margin-left:8px">${len.n} feet &middot; ${fullPat.length} syllables</span>
       </div>
       <div class="inline-controls">
-        <button class="btn btn-accent" id="matrix-hear-btn">&#9654; Hear Pattern</button>
-        <button class="btn btn-primary" id="matrix-lock-btn">Lock in Scansion Editor</button>
+        <button class="g-btn is-sm is-accent" id="matrix-hear-btn">&#9654; Hear Pattern</button>
+        <button class="g-btn is-sm is-solid" id="matrix-lock-btn">Lock in Scansion Editor</button>
       </div>
     </div>
     <div class="mono" style="font-size:15px;color:var(--accent);overflow-x:auto;white-space:nowrap">${esc(patToMarks(fullPat, f.syllables))}</div>
-    <p class="card-hint" style="margin:0">${esc(f.feel)}</p>
+    <p class="tool-hint" style="margin:0">${esc(f.feel)}</p>
   `;
 
   $('matrix-hear-btn').addEventListener('click', () => playPattern(fullPat));
@@ -864,29 +848,29 @@ function renderAtlasCards() {
     .map((f) => {
       const bars = f.pattern
         .split('')
-        .map((b) => `<span class="wave-bar" style="height:${b === '1' ? '20px' : '7px'};background:${b === '1' ? 'var(--accent)' : 'var(--border-strong)'}"></span>`)
+        .map((b) => `<span class="wave-bar" style="height:${b === '1' ? '20px' : '6px'};background:${b === '1' ? 'var(--accent)' : 'rgba(255,255,255,0.22)'}"></span>`)
         .join('');
       return `
         <article class="foot-card">
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <div class="card-head" style="align-items:center">
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div class="toolbar">
               <div>
-                <h3 class="card-title">${esc(f.name)}</h3>
-                <div class="mono" style="color:var(--accent);font-size:12.5px">${esc(patToMarks(f.pattern))} &middot; ${esc(f.mnemonic)}</div>
+                <h3 style="font-size:15px">${esc(f.name)}</h3>
+                <div class="mono" style="color:var(--accent);font-size:12.5px;margin-top:2px">${esc(patToMarks(f.pattern))} &middot; ${esc(f.mnemonic)}</div>
               </div>
               <div class="wave-box" title="Stress contour">${bars}</div>
             </div>
-            <p class="card-hint" style="margin:0">${esc(f.feel)}</p>
+            <p class="tool-hint" style="margin:0">${esc(f.feel)}</p>
             <div class="chip-wrap">
-              ${f.examples.map((ex) => `<span class="pill mono">${esc(ex)}</span>`).join('')}
+              ${f.examples.map((ex) => `<span class="chip mono">${esc(ex)}</span>`).join('')}
             </div>
             <blockquote class="foot-quote">&ldquo;${esc(f.line)}&rdquo; &mdash; ${esc(f.author)}</blockquote>
           </div>
-          <div class="toolbar" style="padding-top:8px;border-top:1px solid var(--border)">
-            <button class="btn btn-accent" data-play-foot="${esc(f.pattern.repeat(3))}">&#9654; Hear &times;3</button>
+          <div class="toolbar" style="padding-top:10px;border-top:1px solid var(--border)">
+            <button class="g-btn is-sm is-accent" data-play-foot="${esc(f.pattern.repeat(3))}">&#9654; Hear &times;3</button>
             <div class="inline-controls">
-              <button class="btn btn-ghost" data-find-foot="${esc(f.pattern)}">Find in 126k</button>
-              <button class="btn btn-ghost" data-scan-foot="${esc(f.line)}">Scan &rarr;</button>
+              <button class="btn" data-find-foot="${esc(f.pattern)}">Find in 126k</button>
+              <button class="btn" data-scan-foot="${esc(f.line)}">Scan &rarr;</button>
             </div>
           </div>
         </article>
@@ -924,11 +908,12 @@ function renderAtlasCards() {
 function switchTab(tab) {
   stopPlayback();
   state.activeTab = tab;
-  document.querySelectorAll('.tab').forEach((btn) => {
+  document.querySelectorAll('.g-tab').forEach((btn) => {
     const active = btn.dataset.tab === tab;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-selected', String(active));
   });
+  placeTabLine();
   ['editor', 'search', 'atlas'].forEach((name) => {
     $(`view-${name}`).classList.toggle('hidden', name !== tab);
   });
@@ -936,9 +921,13 @@ function switchTab(tab) {
 }
 
 function wireEvents() {
-  document.querySelectorAll('.tab').forEach((btn) => {
+  document.querySelectorAll('.g-tab').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
+  window.addEventListener('resize', placeTabLine);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(placeTabLine);
+  }
 
   $('preset-select').addEventListener('change', (e) => {
     if (e.target.value) loadPreset(e.target.value);
@@ -992,7 +981,6 @@ function wireEvents() {
     if (e.key === 'Enter') runCompleter();
   });
 
-  // Search view bindings
   document.querySelectorAll('[data-add-beat]').forEach((b) => {
     b.addEventListener('click', () => {
       $('search-pattern').value += b.dataset.addBeat;
@@ -1022,12 +1010,11 @@ function wireEvents() {
     $(id).addEventListener('change', () => runSearch());
   });
 
-  // Atlas filters
   $('atlas-filters').querySelectorAll('[data-atlas-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.atlasFilter = btn.dataset.atlasFilter;
       $('atlas-filters').querySelectorAll('[data-atlas-filter]').forEach((b) => {
-        b.className = b === btn ? 'btn btn-accent' : 'btn btn-ghost';
+        b.className = b === btn ? 'btn is-active' : 'btn';
       });
       renderAtlasCards();
     });
@@ -1035,6 +1022,6 @@ function wireEvents() {
 }
 
 // Boot
-initTheme();
 wireEvents();
+placeTabLine();
 fetchAtlas();

@@ -1,132 +1,147 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prosody Workbench — Scansion, Meter, Rhyme &amp; Form Studio</title>
-  <meta name="description" content="Full-stack English poetry scansion, meter, rhyme, and form workbench backed by the complete 135,000-entry CMU Pronouncing Dictionary." />
+  <title>Prosody Workbench — XhoniBora.com</title>
+  <meta name="description" content="Poetry scansion, meter matching, rhyme search, and poetic form validation backed by the complete CMU Pronouncing Dictionary." />
+  <link rel="icon" type="image/svg+xml" href="/brand-mark.svg" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <div class="xb-term-bg" aria-hidden="true"></div>
+
+  <!-- Top sticky glass rail matching xhonibora.com -->
+  <header class="top-rail">
+    <div class="rail-left">
+      <a class="brand" href="https://xhonibora.com" title="Return to XhoniBora.com">
+        <img src="/brand-mark.svg" alt="" width="22" height="22" class="brand-mark" />
+        <span>XhoniBora.com</span>
+      </a>
+      <span class="rail-sep" aria-hidden="true">/</span>
+      <span class="rail-title">Prosody Workbench</span>
+    </div>
+
+    <div class="rail-right">
+      <nav class="g-tabs" id="main-tabs" role="tablist" aria-label="Workbench Views">
+        <button id="tab-editor" class="g-tab is-active" role="tab" aria-selected="true" data-tab="editor">
+          Scansion &amp; Forms
+        </button>
+        <button id="tab-search" class="g-tab" role="tab" aria-selected="false" data-tab="search">
+          Reverse &amp; Rhyme
+        </button>
+        <button id="tab-atlas" class="g-tab" role="tab" aria-selected="false" data-tab="atlas">
+          Meter Atlas
+        </button>
+        <span class="g-tabs-line" id="main-tabs-line" aria-hidden="true"></span>
+      </nav>
+
+      <nav class="rail-nav" aria-label="Site links">
+        <a href="https://xhonibora.com/portfolio/prosody-workbench/">Dossier</a>
+      </nav>
+    </div>
+  </header>
+
   <div class="shell">
-    <!-- Top Header -->
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-row">
-          <a href="https://xhonibora.com" class="back-link" title="Back to xhonibora.com">&larr; xhonibora.com</a>
-          <span class="sep">/</span>
-          <h1 class="site-title">Prosody Workbench</h1>
-        </div>
-        <p class="site-sub" id="dict-stats-line">
+    <!-- Page Header -->
+    <div class="page-intro">
+      <div>
+        <div class="kicker">Prosody Instrument</div>
+        <h1 class="page-h1">Prosody Workbench</h1>
+        <p class="page-sub" id="dict-stats-line">
           Loading CMU Pronouncing Dictionary index&hellip;
         </p>
       </div>
-
-      <div class="topbar-actions">
-        <nav class="tabs" role="tablist" aria-label="Workspace Views">
-          <button id="tab-editor" class="tab is-active" role="tab" aria-selected="true" data-tab="editor">
-            Scansion &amp; Forms
-          </button>
-          <button id="tab-search" class="tab" role="tab" aria-selected="false" data-tab="search">
-            Reverse &amp; Rhyme Search
-          </button>
-          <button id="tab-atlas" class="tab" role="tab" aria-selected="false" data-tab="atlas">
-            Meter Atlas
-          </button>
-        </nav>
-
-        <button id="theme-toggle" class="btn btn-ghost" title="Toggle light/dark theme" aria-label="Toggle theme">
-          Dark
-        </button>
-      </div>
-    </header>
+    </div>
 
     <!-- ================================================================ -->
     <!-- VIEW 1: INTERACTIVE SCANSION EDITOR + FORM VALIDATOR             -->
     <!-- ================================================================ -->
     <main id="view-editor" class="view">
-      <section class="card input-card">
-        <div class="card-head">
-          <label for="poem-input" class="card-title">Verse Input</label>
+      <section class="glass">
+        <div class="tool-bar">
+          <label for="poem-input" class="tool-title">Verse Input</label>
           <div class="inline-controls">
-            <select id="preset-select" class="select" aria-label="Load poem preset">
+            <select id="preset-select" class="g-field" aria-label="Load poem preset">
               <option value="">Load classic poem or test&hellip;</option>
             </select>
-            <button id="clear-btn" class="btn btn-ghost">Clear</button>
+            <button id="clear-btn" class="btn">Clear</button>
           </div>
         </div>
 
-        <textarea id="poem-input" class="verse-textarea" rows="5" spellcheck="false"
-          placeholder="Type or paste a word, phrase, stanza, or full sonnet… (Use || anywhere to insert a manual caesura)"></textarea>
+        <div class="tool-pane">
+          <textarea id="poem-input" class="g-field verse-textarea" rows="5" spellcheck="false"
+            placeholder="Type or paste a word, phrase, stanza, or full sonnet… (Use || anywhere to insert a manual caesura)"></textarea>
 
-        <div class="toolbar">
-          <div class="inline-controls">
-            <label for="target-meter" class="muted-label">Target meter</label>
-            <select id="target-meter" class="select">
-              <option value="auto">Auto-detect best match</option>
-              <optgroup label="Iambic (˘ ´)">
-                <option value="iamb:5">Iambic Pentameter (5 feet)</option>
-                <option value="iamb:4">Iambic Tetrameter (4 feet)</option>
-                <option value="iamb:3">Iambic Trimeter (3 feet)</option>
-                <option value="iamb:6">Iambic Hexameter / Alexandrine (6 feet)</option>
-                <option value="iamb:7">Iambic Heptameter / Fourteener (7 feet)</option>
-                <option value="iamb:2">Iambic Dimeter (2 feet)</option>
-                <option value="iamb:1">Iambic Monometer (1 foot)</option>
-              </optgroup>
-              <optgroup label="Trochaic (´ ˘)">
-                <option value="trochee:4">Trochaic Tetrameter (4 feet)</option>
-                <option value="trochee:5">Trochaic Pentameter (5 feet)</option>
-                <option value="trochee:8">Trochaic Octameter (8 feet)</option>
-                <option value="trochee:3">Trochaic Trimeter (3 feet)</option>
-                <option value="trochee:6">Trochaic Hexameter (6 feet)</option>
-              </optgroup>
-              <optgroup label="Anapestic (˘ ˘ ´)">
-                <option value="anapest:4">Anapestic Tetrameter (4 feet)</option>
-                <option value="anapest:3">Anapestic Trimeter (3 feet)</option>
-                <option value="anapest:5">Anapestic Pentameter (5 feet)</option>
-                <option value="anapest:2">Anapestic Dimeter (2 feet)</option>
-              </optgroup>
-              <optgroup label="Dactylic (´ ˘ ˘)">
-                <option value="dactyl:6">Dactylic Hexameter (6 feet)</option>
-                <option value="dactyl:4">Dactylic Tetrameter (4 feet)</option>
-                <option value="dactyl:2">Dactylic Dimeter (2 feet)</option>
-                <option value="dactyl:3">Dactylic Trimeter (3 feet)</option>
-              </optgroup>
-              <optgroup label="Amphibrachic (˘ ´ ˘)">
-                <option value="amphibrach:4">Amphibrachic Tetrameter (4 feet)</option>
-                <option value="amphibrach:3">Amphibrachic Trimeter (3 feet)</option>
-                <option value="amphibrach:2">Amphibrachic Dimeter (2 feet)</option>
-              </optgroup>
-              <optgroup label="Classical &amp; Other Feet">
-                <option value="spondee:4">Spondaic Tetrameter</option>
-                <option value="cretic:3">Cretic / Amphimacer Trimeter</option>
-                <option value="choriamb:2">Choriambic Dimeter</option>
-                <option value="paeon1:2">First Paeon Dimeter</option>
-                <option value="ionic:2">Ionic Dimeter</option>
-              </optgroup>
-            </select>
+          <div class="toolbar">
+            <div class="inline-controls">
+              <label for="target-meter" class="muted-label">Target meter</label>
+              <select id="target-meter" class="g-field">
+                <option value="auto">Auto-detect best match</option>
+                <optgroup label="Iambic (˘ ´)">
+                  <option value="iamb:5">Iambic Pentameter (5 feet)</option>
+                  <option value="iamb:4">Iambic Tetrameter (4 feet)</option>
+                  <option value="iamb:3">Iambic Trimeter (3 feet)</option>
+                  <option value="iamb:6">Iambic Hexameter / Alexandrine (6 feet)</option>
+                  <option value="iamb:7">Iambic Heptameter / Fourteener (7 feet)</option>
+                  <option value="iamb:2">Iambic Dimeter (2 feet)</option>
+                  <option value="iamb:1">Iambic Monometer (1 foot)</option>
+                </optgroup>
+                <optgroup label="Trochaic (´ ˘)">
+                  <option value="trochee:4">Trochaic Tetrameter (4 feet)</option>
+                  <option value="trochee:5">Trochaic Pentameter (5 feet)</option>
+                  <option value="trochee:8">Trochaic Octameter (8 feet)</option>
+                  <option value="trochee:3">Trochaic Trimeter (3 feet)</option>
+                  <option value="trochee:6">Trochaic Hexameter (6 feet)</option>
+                </optgroup>
+                <optgroup label="Anapestic (˘ ˘ ´)">
+                  <option value="anapest:4">Anapestic Tetrameter (4 feet)</option>
+                  <option value="anapest:3">Anapestic Trimeter (3 feet)</option>
+                  <option value="anapest:5">Anapestic Pentameter (5 feet)</option>
+                  <option value="anapest:2">Anapestic Dimeter (2 feet)</option>
+                </optgroup>
+                <optgroup label="Dactylic (´ ˘ ˘)">
+                  <option value="dactyl:6">Dactylic Hexameter (6 feet)</option>
+                  <option value="dactyl:4">Dactylic Tetrameter (4 feet)</option>
+                  <option value="dactyl:2">Dactylic Dimeter (2 feet)</option>
+                  <option value="dactyl:3">Dactylic Trimeter (3 feet)</option>
+                </optgroup>
+                <optgroup label="Amphibrachic (˘ ´ ˘)">
+                  <option value="amphibrach:4">Amphibrachic Tetrameter (4 feet)</option>
+                  <option value="amphibrach:3">Amphibrachic Trimeter (3 feet)</option>
+                  <option value="amphibrach:2">Amphibrachic Dimeter (2 feet)</option>
+                </optgroup>
+                <optgroup label="Classical &amp; Other Feet">
+                  <option value="spondee:4">Spondaic Tetrameter</option>
+                  <option value="cretic:3">Cretic / Amphimacer Trimeter</option>
+                  <option value="choriamb:2">Choriambic Dimeter</option>
+                  <option value="paeon1:2">First Paeon Dimeter</option>
+                  <option value="ionic:2">Ionic Dimeter</option>
+                </optgroup>
+              </select>
 
-            <button id="reset-overrides" class="btn btn-warn hidden">Reset manual edits</button>
-          </div>
+              <button id="reset-overrides" class="btn btn-warn hidden">Reset manual edits</button>
+            </div>
 
-          <div class="inline-controls">
-            <button id="play-line-btn" class="btn btn-primary">&#9654; Hear Line</button>
-            <button id="play-all-btn" class="btn btn-ghost">&#9654; Hear Poem</button>
-            <label class="bpm-control">
-              <span>BPM</span>
-              <input id="bpm-slider" type="range" min="70" max="210" value="140" />
-              <span id="bpm-val" class="mono">140</span>
-            </label>
+            <div class="inline-controls">
+              <button id="play-line-btn" class="g-btn is-solid">&#9654; Hear Line</button>
+              <button id="play-all-btn" class="g-btn">&#9654; Hear Poem</button>
+              <label class="bpm-control">
+                <span>BPM</span>
+                <input id="bpm-slider" type="range" min="70" max="210" value="140" />
+                <span id="bpm-val" class="mono">140</span>
+              </label>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- Live Scansion Canvas -->
-      <section class="card">
-        <div class="card-head">
+      <section class="glass">
+        <div class="tool-bar">
           <div>
-            <h2 class="card-title">Interactive Scansion</h2>
-            <p class="card-hint">
+            <h2>Interactive Scansion</h2>
+            <p class="tool-hint">
               Click any syllable to cycle stress (<span class="mono">˘ / ´ / `</span>) &middot; Click the gap between words to toggle a caesura (<span class="mono">||</span>) &middot; Click POS badges on heteronyms to switch pronunciations
             </p>
           </div>
@@ -138,67 +153,74 @@
             <span class="leg-item"><span class="caesura-sample">||</span> Caesura</span>
           </div>
         </div>
-        <div id="scansion-lines" class="scansion-lines"></div>
+        <div class="tool-pane">
+          <div id="scansion-lines" class="scansion-lines"></div>
+        </div>
       </section>
 
       <!-- Two-column Analysis Grid -->
       <div class="grid-two">
         <!-- Left Column: Active Line Meter Matches + Complete This Line Solver -->
         <div class="col-stack">
-          <section class="card">
-            <div class="card-head">
+          <section class="glass">
+            <div class="tool-bar">
               <div>
-                <h2 class="card-title">Metric Matches &mdash; Line <span id="active-line-label" class="mono">1</span></h2>
-                <p class="card-hint">Scored against all 15 feet &times; Monometer–Octameter (click any meter to lock)</p>
+                <h2>Metric Matches &mdash; Line <span id="active-line-label" class="mono">1</span></h2>
+                <p class="tool-hint">Scored against all 15 feet &times; Monometer–Octameter (click any meter to lock)</p>
               </div>
               <div id="line-pills" class="inline-controls"></div>
             </div>
-
-            <div id="short-fit-box" class="short-fit-box hidden"></div>
-            <div id="meter-rankings" class="meter-rankings"></div>
+            <div class="tool-pane">
+              <div id="short-fit-box" class="short-fit-box hidden"></div>
+              <div id="meter-rankings" class="meter-rankings"></div>
+            </div>
           </section>
 
-          <section class="card">
-            <div class="card-head">
+          <section class="glass">
+            <div class="tool-bar">
               <div>
-                <h2 class="card-title">Complete This Line Solver</h2>
-                <p class="card-hint">Generates CMUdict words &amp; phrases that finish your active line in the locked meter</p>
+                <h2>Complete This Line</h2>
+                <p class="tool-hint">Words &amp; phrases from CMUdict that finish your active line in the locked meter</p>
               </div>
-              <span id="completer-badge" class="pill pill-accent mono"></span>
+              <span id="completer-badge" class="chip chip-accent mono"></span>
             </div>
-
-            <div class="completer-controls">
-              <input id="completer-rhyme" type="text" class="input"
-                placeholder="Optional rhyme target (e.g. day, night, light)…" />
-              <button id="completer-run-btn" class="btn btn-primary">Solve</button>
+            <div class="tool-pane">
+              <div class="completer-controls">
+                <input id="completer-rhyme" type="text" class="g-field is-grow"
+                  placeholder="Optional rhyme target (e.g. day, night, light)…" />
+                <button id="completer-run-btn" class="g-btn is-solid">Solve</button>
+              </div>
+              <p id="completer-status" class="tool-hint"></p>
+              <div id="completer-results" class="chip-wrap"></div>
             </div>
-            <p id="completer-status" class="card-hint"></p>
-            <div id="completer-results" class="chip-wrap"></div>
           </section>
         </div>
 
         <!-- Right Column: Whole-Poem Form Validators + Rhyme Scheme + ARPABET Inspector -->
         <div class="col-stack">
-          <section class="card">
-            <div class="card-head">
+          <section class="glass">
+            <div class="tool-bar">
               <div>
-                <h2 class="card-title">Rhyme Scheme &amp; Form Validators</h2>
-                <p class="card-hint">ARPABET rhyme analysis + Shakespearean/Petrarchan Sonnet, Blank Verse, Ballad, Limerick, Villanelle &amp; Spenserian Stanza</p>
+                <h2>Rhyme Scheme &amp; Form Validators</h2>
+                <p class="tool-hint">ARPABET rhyme analysis + Sonnets, Blank Verse, Ballad, Limerick, Villanelle &amp; Spenserian Stanza</p>
               </div>
             </div>
-
-            <div id="rhyme-summary" class="rhyme-summary"></div>
-            <div id="form-validators" class="form-validators"></div>
+            <div class="tool-pane">
+              <div id="rhyme-summary" class="rhyme-summary"></div>
+              <div id="form-validators" class="form-validators"></div>
+            </div>
           </section>
 
-          <section class="card">
-            <div class="card-head">
+          <section class="glass">
+            <div class="tool-bar">
               <div>
-                <h2 class="card-title">ARPABET &amp; License Inspector &mdash; Line <span id="inspector-line-label" class="mono">1</span></h2>
-                <p class="card-hint">Exact CMUdict phoneme transcriptions, heteronym POS context, and G2P fallback tags</p>
+                <h2>ARPABET Inspector &mdash; Line <span id="inspector-line-label" class="mono">1</span></h2>
+                <p class="tool-hint">CMUdict phoneme transcriptions, heteronym POS context, and G2P fallback tags</p>
               </div>
             </div>
-            <div id="arpabet-table" class="arpabet-table"></div>
+            <div class="tool-pane">
+              <div id="arpabet-table" class="arpabet-table"></div>
+            </div>
           </section>
         </div>
       </div>
@@ -208,75 +230,77 @@
     <!-- VIEW 2: REVERSE METRICAL & RHYME SEARCH (126K CMUDICT)           -->
     <!-- ================================================================ -->
     <main id="view-search" class="view hidden">
-      <section class="card">
-        <div class="card-head">
+      <section class="glass">
+        <div class="tool-bar">
           <div>
-            <h2 class="card-title">Reverse Metrical &amp; Rhyme Search</h2>
-            <p class="card-hint">Search all 125,938 CMUdict headwords by stress pattern, rhyme sound, syllable count, POS, or an example phrase</p>
+            <h2>Reverse Metrical &amp; Rhyme Search</h2>
+            <p class="tool-hint">Query all 125,938 CMUdict headwords by stress pattern, rhyme sound, syllable count, POS, or an example phrase</p>
           </div>
-          <span id="search-count-badge" class="pill pill-accent mono">0 matches</span>
+          <span id="search-count-badge" class="chip chip-accent mono">0 matches</span>
         </div>
 
-        <div class="search-grid">
-          <!-- Stress Pattern Builder -->
-          <div class="subpanel">
-            <div class="subpanel-head">
-              <span class="subpanel-title">1. Stress Pattern</span>
-              <button id="search-clear-pat" class="link-btn">Clear</button>
+        <div class="tool-pane">
+          <div class="search-grid">
+            <!-- Stress Pattern Builder -->
+            <div class="subpanel">
+              <div class="subpanel-head">
+                <span class="subpanel-title">1. Stress Pattern</span>
+                <button id="search-clear-pat" class="btn">Clear</button>
+              </div>
+              <div class="inline-controls">
+                <button class="g-btn is-sm mono" data-add-beat="0">+ ˘ (0)</button>
+                <button class="g-btn is-sm is-accent mono" data-add-beat="1">+ ´ (1)</button>
+                <button class="g-btn is-sm mono" data-add-beat="2">+ ` (2)</button>
+                <button id="search-bksp" class="g-btn is-sm">&larr;</button>
+              </div>
+              <div class="inline-controls">
+                <input id="search-pattern" type="text" class="g-field is-grow mono" value="010"
+                  placeholder="e.g. 010, 100, u / u, da-DUM" />
+                <button id="search-play-pat" class="g-btn is-sm">&#9654; Beat</button>
+              </div>
+              <div id="search-foot-chips" class="chip-wrap"></div>
             </div>
-            <div class="inline-controls">
-              <button class="btn btn-ghost mono" data-add-beat="0">+ ˘ (0)</button>
-              <button class="btn btn-accent mono" data-add-beat="1">+ ´ (1)</button>
-              <button class="btn btn-ghost mono" data-add-beat="2">+ ` (2)</button>
-              <button id="search-bksp" class="btn btn-ghost">&larr;</button>
+
+            <!-- Rhyme, Example Phrase & Filters -->
+            <div class="subpanel">
+              <span class="subpanel-title">2. Rhyme, Example Phrase &amp; Filters</span>
+              <div class="filter-row">
+                <input id="search-rhyme" type="text" class="g-field is-grow" placeholder="Rhymes with (e.g. night, day)…" />
+                <input id="search-like" type="text" class="g-field is-grow" placeholder="Or match rhythm of phrase…" />
+              </div>
+              <div class="filter-row">
+                <select id="search-syllables" class="g-field">
+                  <option value="">Any syllables</option>
+                  <option value="1">1 syllable</option>
+                  <option value="2">2 syllables</option>
+                  <option value="3">3 syllables</option>
+                  <option value="4">4 syllables</option>
+                  <option value="5">5 syllables</option>
+                  <option value="6">6 syllables</option>
+                  <option value="7">7 syllables</option>
+                </select>
+                <select id="search-pos" class="g-field">
+                  <option value="all">All parts of speech</option>
+                  <option value="noun">Nouns</option>
+                  <option value="verb">Verbs</option>
+                  <option value="adj">Adjectives</option>
+                  <option value="adv">Adverbs</option>
+                  <option value="function">Function words</option>
+                  <option value="heteronym">Heteronyms (noun/verb shift)</option>
+                </select>
+                <input id="search-q" type="text" class="g-field is-grow" placeholder="Contains letters…" />
+              </div>
+              <div class="checkbox-row">
+                <label class="chk"><input id="search-common" type="checkbox" checked /> Common words first</label>
+                <label class="chk"><input id="search-slant" type="checkbox" /> Include slant rhymes</label>
+                <label class="chk"><input id="search-substring" type="checkbox" /> Substring pattern match</label>
+              </div>
             </div>
-            <div class="inline-controls">
-              <input id="search-pattern" type="text" class="input mono" value="010"
-                placeholder="e.g. 010, 100, u / u, da-DUM" />
-              <button id="search-play-pat" class="btn btn-ghost">&#9654; Beat</button>
-            </div>
-            <div id="search-foot-chips" class="chip-wrap"></div>
           </div>
 
-          <!-- Rhyme, Example Phrase & Filters -->
-          <div class="subpanel">
-            <span class="subpanel-title">2. Rhyme, Example Phrase &amp; Filters</span>
-            <div class="filter-row">
-              <input id="search-rhyme" type="text" class="input" placeholder="Rhymes with (e.g. night, day)…" />
-              <input id="search-like" type="text" class="input" placeholder="Or match rhythm of phrase…" />
-            </div>
-            <div class="filter-row">
-              <select id="search-syllables" class="select">
-                <option value="">Any syllables</option>
-                <option value="1">1 syllable</option>
-                <option value="2">2 syllables</option>
-                <option value="3">3 syllables</option>
-                <option value="4">4 syllables</option>
-                <option value="5">5 syllables</option>
-                <option value="6">6 syllables</option>
-                <option value="7">7 syllables</option>
-              </select>
-              <select id="search-pos" class="select">
-                <option value="all">All parts of speech</option>
-                <option value="noun">Nouns</option>
-                <option value="verb">Verbs</option>
-                <option value="adj">Adjectives</option>
-                <option value="adv">Adverbs</option>
-                <option value="function">Function words</option>
-                <option value="heteronym">Heteronyms (noun/verb shift)</option>
-              </select>
-              <input id="search-q" type="text" class="input" placeholder="Contains letters…" />
-            </div>
-            <div class="checkbox-row">
-              <label class="chk"><input id="search-common" type="checkbox" checked /> Common / poetic words first</label>
-              <label class="chk"><input id="search-slant" type="checkbox" /> Include slant rhymes</label>
-              <label class="chk"><input id="search-substring" type="checkbox" /> Substring pattern match</label>
-            </div>
-          </div>
+          <div id="search-meta-bar" class="meta-bar"></div>
+          <div id="search-results" class="results-grid"></div>
         </div>
-
-        <div id="search-meta-bar" class="meta-bar"></div>
-        <div id="search-results" class="results-grid"></div>
       </section>
     </main>
 
@@ -284,48 +308,52 @@
     <!-- VIEW 3: METER ATLAS (15 FEET x 8 LENGTHS)                        -->
     <!-- ================================================================ -->
     <main id="view-atlas" class="view hidden">
-      <section class="card">
-        <div class="card-head">
+      <section class="glass">
+        <div class="tool-bar">
           <div>
-            <h2 class="card-title">Meter Blueprint Matrix (Foot &times; Line Length)</h2>
-            <p class="card-hint">Select any cell to preview its full stress cadence, hear its rhythm, or lock it as your target in the Editor</p>
+            <h2>Meter Blueprint Matrix (Foot &times; Line Length)</h2>
+            <p class="tool-hint">Select any cell to preview its stress cadence, hear its rhythm, or lock it as your target in the Editor</p>
           </div>
         </div>
-        <div class="table-scroll">
-          <table class="matrix-table">
-            <thead>
-              <tr>
-                <th>Foot</th>
-                <th>Mono (1)</th>
-                <th>Di (2)</th>
-                <th>Tri (3)</th>
-                <th>Tetra (4)</th>
-                <th>Penta (5)</th>
-                <th>Hexa (6)</th>
-                <th>Hepta (7)</th>
-                <th>Octa (8)</th>
-              </tr>
-            </thead>
-            <tbody id="matrix-body"></tbody>
-          </table>
+        <div class="tool-pane">
+          <div class="table-scroll">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th>Foot</th>
+                  <th>Mono (1)</th>
+                  <th>Di (2)</th>
+                  <th>Tri (3)</th>
+                  <th>Tetra (4)</th>
+                  <th>Penta (5)</th>
+                  <th>Hexa (6)</th>
+                  <th>Hepta (7)</th>
+                  <th>Octa (8)</th>
+                </tr>
+              </thead>
+              <tbody id="matrix-body"></tbody>
+            </table>
+          </div>
+          <div id="matrix-preview" class="matrix-preview"></div>
         </div>
-        <div id="matrix-preview" class="matrix-preview"></div>
       </section>
 
-      <section class="card">
-        <div class="card-head">
+      <section class="glass">
+        <div class="tool-bar">
           <div>
-            <h2 class="card-title">All 15 Classical &amp; English Metrical Feet</h2>
-            <p class="card-hint">Playable examples and one-click loading into the Scansion Editor or Reverse Dictionary</p>
+            <h2>All 15 Classical &amp; English Metrical Feet</h2>
+            <p class="tool-hint">Playable examples and one-click loading into the Scansion Editor or Reverse Dictionary</p>
           </div>
           <div class="inline-controls" id="atlas-filters">
-            <button class="btn btn-accent" data-atlas-filter="all">All (15)</button>
-            <button class="btn btn-ghost" data-atlas-filter="2">2-Syl (4)</button>
-            <button class="btn btn-ghost" data-atlas-filter="3">3-Syl (8)</button>
-            <button class="btn btn-ghost" data-atlas-filter="4">4-Syl (3)</button>
+            <button class="btn is-active" data-atlas-filter="all">All (15)</button>
+            <button class="btn" data-atlas-filter="2">2-Syl (4)</button>
+            <button class="btn" data-atlas-filter="3">3-Syl (8)</button>
+            <button class="btn" data-atlas-filter="4">4-Syl (3)</button>
           </div>
         </div>
-        <div id="atlas-grid" class="atlas-grid"></div>
+        <div class="tool-pane">
+          <div id="atlas-grid" class="atlas-grid"></div>
+        </div>
       </section>
     </main>
   </div>
